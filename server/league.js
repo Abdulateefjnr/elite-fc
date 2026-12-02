@@ -1,0 +1,2 @@
+export function standings(teams,matches){return teams.map(t=>{let p=0,w=0,d=0,l=0,gf=0,ga=0;for(const m of matches){if(m.stage!=='group'||m.status!=='completed'||![m.home,m.away].includes(t.id))continue;const a=m.home===t.id?m.hs:m.as,b=m.home===t.id?m.as:m.hs;p++;gf+=a;ga+=b;if(a>b)w++;else if(a===b)d++;else l++;}return {...t,p,w,d,l,gf,ga,gd:gf-ga,pts:w*3+d};}).sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||a.id.localeCompare(b.id));}
+export function winner(m){return m.hs>m.as?m.home:m.as>m.hs?m.away:m.penaltyWinner;}

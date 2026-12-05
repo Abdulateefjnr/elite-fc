@@ -1,46 +1,17 @@
-# Elite Force FC
+# Bigdaddy eFootball League
+Full-stack implementation of the supplied blueprint. Node.js 22.13+ (built-in SQLite), npm, React/TypeScript/Vite, Tailwind, Recharts, Express, JWT and bcrypt.
 
-## Run locally (Windows / VS Code)
-Install Node.js 22.13 or newer. Extract the ZIP, open this folder in VS Code, and run in its terminal:
+## Windows / VS Code quick start
+1. Extract ZIP and open the project folder in VS Code.
+2. Run `npm install` in its terminal (internet required).
+3. Run `Copy-Item .env.example .env` in PowerShell (macOS/Linux: `cp .env.example .env`).
+4. Edit `.env`: set your own admin email, unique password (12–72 bytes), and random JWT secret. Generate a secret with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+5. Run `npm run setup` to create the owner account and database.
+6. Run `npm run dev` and open http://localhost:5173. API runs on port 3001; keep that port in development.
+7. Open Admin, sign in with the credentials you configured, add teams, create fixtures and publish scores. No fake competition records are included.
 
-```powershell
-npm install
-Copy-Item .env.example .env
-npm run dev
-```
-Open http://localhost:5173. Admin: http://localhost:5173/admin. Local initial credentials: admin / LocalAdmin123! (change before first startup for your own installation). The API runs on port 3001. SQLite is created automatically in data/.
+## Production build
+`npm run build` then `npm start`; open http://localhost:3001. Deploy behind HTTPS with a persistent writable data directory, environment secrets and backups. Do not expose the SQLite file or .env. Remove ADMIN_PASSWORD from environment after setup. Use one application instance for this SQLite deployment. JWT is kept in memory, so refresh or leaving the admin page requires signing in again; expiry is two hours. Sign-out clears the client token, not previously copied tokens.
 
-## How to use
-1. Sign in, rename teams if necessary. Groups A,B,F,E belong to Table 1; C,D,H,G to Table 2.
-2. Create fixtures manually or generate all 36 group fixtures and assign dates. Dates use Nigerian time (WAT). No actual match dates or results have been invented.
-3. Enter final scores. Standings are recalculated from completed group matches, so edits never double-count.
-4. After all 36 group matches, click Generate next knockout stage. Table 1 winner plays Table 2 runner-up and vice versa. Schedule both semifinals, enter results, then generate the final. Drawn knockout matches require a penalty winner.
-5. Final result displays the champion on the homepage.
-
-Ranking: points, goal difference, goals scored. Exact ties are displayed in alphabetical ID order provisionally; advancement is blocked if an exact tie affects semifinal seeding. No tie-break adjudication UI is implemented; agree on rules and extend server/league.js and the advancement logic before using a tied competition. Earlier stages lock once the next stage is generated. No reset UI is provided. Back up the database before administrative changes.
-
-## Files to edit
-- src/main.tsx: React pages and admin forms
-- src/style.css: colors and layout
-- server/index.js: Express routes, SQLite and authentication
-- server/league.js: points and ranking calculations
-- render.yaml: deployment configuration
-
-## GitHub
-```bash
-git init
-git add .
-git commit -m "Initial Elite Force FC application"
-git branch -M main
-git remote add origin YOUR_GITHUB_REPOSITORY_URL
-git push -u origin main
-```
-Never commit .env or data/. After npm install, commit package-lock.json.
-
-## Render
-Create a GitHub repository, push, then create a Render Blueprint using render.yaml. Set a strong ADMIN_PASSWORD (12+ characters) when prompted. JWT_SECRET is generated. The configuration requests a paid web service and persistent disk; verify current Render pricing before deploying. Free services have ephemeral storage and can lose SQLite data, so they are unsuitable for reliable competition records. The build serves React and Express from one URL. The admin password is seeded only when the account is first created; changing the environment variable later does not rotate the existing password. Use a strong initial password and keep backups of league.sqlite. For local production testing: npm run build then npm start.
-
-## Verification
-Run npm test for the standings unit tests. Dependency installation, TypeScript build and full browser/API integration testing were not possible in the generation environment because dependencies were unavailable. Verify these locally before publishing. This is a single-competition implementation, without player-level goal scorers or team logo uploads.
-
-Three-leg update: existing group results are preserved. Click Generate all group fixtures to add missing third-leg fixtures. If knockout fixtures already exist, group generation remains locked; contact the developer before changing the competition.
+## Scope and assumptions
+Single league, admin-only scores, configurable points, ties share rank after points/GD/GF. Fixtures are unique by matchweek and ordered home/away pair. Timezone Africa/Lagos. Deactivation preserves historical matches. Badge input uses HTTPS image URLs rather than file uploads. Owner creates accounts directly instead of email invitations; owner can reset other accounts' passwords. No MFA, email reset, CAPTCHA, live score streaming, player submissions, knockout bracket, or automated backups. Public pages poll every 30 seconds. Before production, verify security, configure HTTPS and backups, and run browser and API integration tests. Standings unit tests: `npm test`. Dependencies could not be installed in the build environment, so full frontend build and end-to-end tests are not verified.

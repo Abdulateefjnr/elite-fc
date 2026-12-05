@@ -1,0 +1,3 @@
+import 'dotenv/config';import bcrypt from 'bcrypt';import {run,get} from './db.js';
+const {ADMIN_EMAIL,ADMIN_PASSWORD,JWT_SECRET}=process.env;if(!ADMIN_EMAIL||!ADMIN_PASSWORD||ADMIN_PASSWORD.length<12||Buffer.byteLength(ADMIN_PASSWORD)>72||!JWT_SECRET||JWT_SECRET.length<32||JWT_SECRET.startsWith('replace-with-')||ADMIN_PASSWORD.startsWith('replace-with-'))throw Error('Set ADMIN_EMAIL, ADMIN_PASSWORD (12–72 bytes), JWT_SECRET (32+ characters) in .env');
+if(get('SELECT id FROM users WHERE role=?','superadmin'))console.log('Owner already exists; unchanged');else{run('INSERT INTO users(email,password,role) VALUES(?,?,?)',ADMIN_EMAIL,bcrypt.hashSync(ADMIN_PASSWORD,12),'superadmin');console.log('Owner created');}

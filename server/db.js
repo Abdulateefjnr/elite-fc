@@ -1,0 +1,15 @@
+import {DatabaseSync} from 'node:sqlite';
+import {mkdirSync} from 'node:fs';
+mkdirSync('data',{recursive:true});
+export const db=new DatabaseSync(process.env.DB_PATH || 'data/league.sqlite');
+db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY,email TEXT UNIQUE COLLATE NOCASE,password TEXT NOT NULL,role TEXT CHECK(role IN ('admin','superadmin')),active INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS teams(id INTEGER PRIMARY KEY,name TEXT NOT NULL UNIQUE COLLATE NOCASE,manager TEXT DEFAULT '',badge TEXT DEFAULT '',division TEXT DEFAULT '',active INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS matches(id INTEGER PRIMARY KEY,week INTEGER NOT NULL,home INTEGER REFERENCES teams(id),away INTEGER REFERENCES teams(id),kickoff TEXT NOT NULL,venue TEXT DEFAULT 'Online',status TEXT DEFAULT 'Scheduled' CHECK(status IN ('Scheduled','Live','Completed','Postponed','Cancelled','Abandoned')),hs INTEGER,ascore INTEGER,published TEXT, CHECK(home<>away),CHECK(hs IS NULL OR hs>=0),CHECK(ascore IS NULL OR ascore>=0),UNIQUE(week,home,away));
+CREATE TABLE IF NOT EXISTS notices(id INTEGER PRIMARY KEY,title TEXT NOT NULL,body TEXT NOT NULL,published INTEGER DEFAULT 1,created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor INTEGER REFERENCES users(id),action TEXT,entity TEXT,entity_id INTEGER,old_data TEXT,new_data TEXT,reason TEXT,created TEXT DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1),name TEXT,season TEXT,win INTEGER,draw INTEGER,loss INTEGER);
+INSERT OR IGNORE INTO settings VALUES(1,'Bigdaddy eFootball League','Season 01',3,1,0);`);
+export const all=(sql,...args)=>db.prepare(sql).all(...args);
+export const get=(sql,...args)=>db.prepare(sql).get(...args);
+export const run=(sql,...args)=>db.prepare(sql).run(...args);
